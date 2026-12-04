@@ -57,3 +57,7 @@ build/
 # Java virtual machine crash logs
 hs_err_pid*
 replay_pid*
+
+# Credenciales privadas
+.env
+.env.*
