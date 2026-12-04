@@ -1,0 +1,1299 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mensajes - Portal Alumno</title>
+
+    <!-- Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Bootstrap Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --azul-principal: #27288f;
+        --azul: #476aca;
+        --azul-claro: #edf3ff;
+        --fondo: #f5f7fc;
+        --texto: #25324b;
+        --gris: #8591a5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--fondo);
+        font-family: Arial, sans-serif;
+        color: var(--texto);
+      }
+
+      /* SIDEBAR */
+
+      .barra-lateral {
+        background: var(--azul-principal);
+        min-height: 100vh;
+      }
+
+      .opcion-menu {
+        color: rgba(255, 255, 255, 0.85);
+        text-decoration: none;
+        padding: 12px 18px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: 0.2s;
+      }
+
+      .opcion-menu:hover,
+      .opcion-menu.activa {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+      }
+
+      /* AVATAR */
+
+      .avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        flex-shrink: 0;
+        color: white;
+        background: var(--azul);
+      }
+
+      .avatar-pequeno {
+        width: 38px;
+        height: 38px;
+      }
+
+      /* ENCABEZADO */
+
+      .encabezado {
+        background: white;
+        border-radius: 18px;
+        padding: 22px;
+      }
+
+      .subtitulo {
+        color: var(--gris);
+        font-size: 14px;
+      }
+
+      /* PANEL DE MENSAJES */
+
+      .panel-mensajes {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        min-height: 680px;
+        border: 1px solid #e8edf5;
+      }
+
+      /* LISTA DE DOCENTES */
+
+      .panel-contactos {
+        border-right: 1px solid #e8edf5;
+        background: #fff;
+      }
+
+      .contacto {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-bottom: 6px;
+      }
+
+      .contacto:hover {
+        background: #f4f7ff;
+      }
+
+      .contacto.activo {
+        background: var(--azul-claro);
+        border: 1px solid #d5e2ff;
+      }
+
+      .contacto.activo h6 {
+        color: var(--azul-principal);
+      }
+
+      .contacto p {
+        margin-bottom: 0;
+        font-size: 13px;
+        color: var(--gris);
+      }
+
+      .contacto small {
+        font-size: 11px;
+        color: var(--gris);
+      }
+
+      .badge-mensaje {
+        background: var(--azul);
+        color: white;
+        border-radius: 50%;
+        min-width: 22px;
+        height: 22px;
+        font-size: 11px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* CHAT */
+
+      .chat {
+        display: flex;
+        flex-direction: column;
+        height: 680px;
+      }
+
+      .chat-encabezado {
+        padding: 20px;
+        border-bottom: 1px solid #e8edf5;
+      }
+
+      .chat-cuerpo {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px;
+        background: #fbfcff;
+      }
+
+      .fecha-chat {
+        text-align: center;
+        margin-bottom: 25px;
+      }
+
+      .fecha-chat span {
+        font-size: 12px;
+        background: #edf1f8;
+        color: #7d8aa0;
+        padding: 7px 15px;
+        border-radius: 30px;
+      }
+
+      .fila-mensaje {
+        display: flex;
+        gap: 10px;
+        align-items: flex-end;
+        margin-bottom: 22px;
+      }
+
+      .fila-mensaje.mio {
+        justify-content: flex-end;
+      }
+
+      .contenido-mensaje {
+        max-width: 75%;
+      }
+
+      .contenido-mensaje small {
+        display: block;
+        color: #929db0;
+        font-size: 11px;
+        margin-bottom: 6px;
+      }
+
+      .burbuja {
+        padding: 13px 16px;
+        background: white;
+        border: 1px solid #e9edf5;
+        border-radius: 5px 18px 18px 18px;
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+      }
+
+      .mio .burbuja {
+        background: var(--azul);
+        color: white;
+        border: none;
+        border-radius: 18px 5px 18px 18px;
+      }
+
+      .mio small {
+        text-align: right;
+      }
+
+      /* AREA DE ESCRITURA */
+
+      .chat-pie {
+        padding: 18px;
+        border-top: 1px solid #e8edf5;
+        background: white;
+      }
+
+      .entrada-mensaje {
+        background: #f4f6fb;
+        border: none;
+        border-radius: 30px;
+        padding: 14px 20px;
+      }
+
+      .entrada-mensaje:focus {
+        background: #f4f6fb;
+        box-shadow: 0 0 0 2px #d6e2ff;
+      }
+
+      .btn-enviar {
+        background: var(--azul);
+        color: white;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: none;
+        transition: 0.2s;
+      }
+
+      .btn-enviar:hover {
+        background: var(--azul-principal);
+        color: white;
+      }
+
+      /* BUSCADOR */
+
+      .buscador {
+        background: #f5f7fc;
+        border: none;
+        border-radius: 12px;
+        padding: 12px;
+      }
+
+      .buscador:focus {
+        box-shadow: 0 0 0 2px #d6e2ff;
+      }
+
+      .btn-filtro {
+        background: white;
+        border: 1px solid #e5eaf3;
+        color: #77849a;
+        border-radius: 20px;
+        font-size: 12px;
+        padding: 7px 12px;
+      }
+
+      .btn-filtro.activo {
+        background: var(--azul);
+        color: white;
+        border-color: var(--azul);
+      }
+
+      .estado {
+        color: #20a46b;
+        font-size: 12px;
+      }
+
+      .sin-conversacion {
+        display: none;
+        text-align: center;
+        padding: 30px;
+        color: var(--gris);
+      }
+
+      /* RESPONSIVE */
+
+      @media (max-width: 767px) {
+        .barra-lateral {
+          min-height: auto;
+        }
+
+        .panel-mensajes {
+          min-height: auto;
+        }
+
+        .panel-contactos {
+          border-right: none;
+          border-bottom: 1px solid #e8edf5;
+        }
+
+        .chat {
+          height: 560px;
+        }
+
+        .contenido-mensaje {
+          max-width: 90%;
+        }
+
+        main {
+          padding: 15px !important;
+        }
+      }
+    </style>
+      <link rel="stylesheet" th:href="@{/css/tema-color.css}" />
+  </head>
+
+  <body class="tema-estudiante">
+    <div class="container-fluid p-0">
+      <div class="row g-0">
+        <!-- BARRA LATERAL -->
+        <aside class="col-12 col-md-3 col-lg-2 barra-lateral p-3 text-white">
+          <div class="d-flex align-items-center gap-2 mb-4 mt-2">
+            <i class="bi bi-mortarboard-fill fs-3 text-warning"></i>
+            <span class="fw-bold fs-5">Portal Alumno</span>
+          </div>
+
+          <div class="d-flex flex-column gap-2">
+            <a th:href="@{/estudiante}" class="opcion-menu">
+              <i class="bi bi-house-door fs-5"></i>
+              <span>Mis cursos</span>
+            </a>
+
+            <a th:href="@{/horarios}" class="opcion-menu">
+              <i class="bi bi-calendar3 fs-5"></i>
+              <span>Horarios</span>
+            </a>
+
+            <a th:href="@{/asistencia}" class="opcion-menu">
+              <i class="bi bi-clipboard-check fs-5"></i>
+              <span>Asistencia</span>
+            </a>
+
+            <a th:href="@{/notas}" class="opcion-menu">
+              <i class="bi bi-journal-text fs-5"></i>
+              <span>Mis Notas</span>
+            </a>
+
+            <a th:href="@{/promedio}" class="opcion-menu">
+              <i class="bi bi-bar-chart fs-5"></i>
+              <span>Promedio</span>
+            </a>
+
+            <a th:href="@{/mensajes}" class="opcion-menu activa">
+              <i class="bi bi-chat-dots fs-5"></i>
+              <span>Mensajes</span>
+            </a>
+
+            <a th:href="@{/perfil}" class="opcion-menu">
+              <i class="bi bi-person-circle fs-5"></i>
+              <span>Mi Perfil</span>
+            </a>
+
+            <a th:href="@{/login}" class="opcion-menu text-danger mt-5">
+              <i class="bi bi-box-arrow-left fs-5"></i>
+              <span>Cerrar Sesión</span>
+            </a>
+          </div>
+        </aside>
+
+        <!-- CONTENIDO -->
+        <main class="col-12 col-md-9 col-lg-10 p-4">
+          <!-- ENCABEZADO -->
+          <div class="encabezado mb-4">
+            <div
+              class="d-flex justify-content-between align-items-center flex-wrap gap-3"
+            >
+              <div>
+                <h3 class="fw-bold mb-1">
+                  <i class="bi bi-chat-square-text text-primary me-2"></i>
+                  Centro de mensajes
+                </h3>
+
+                <p class="subtitulo mb-0">
+                  Comunícate con tus docentes y resuelve tus dudas.
+                </p>
+              </div>
+
+              <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-light rounded-circle">
+                  <i class="bi bi-bell text-primary"></i>
+                </button>
+
+                <div class="avatar">M</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL GENERAL -->
+          <div class="panel-mensajes shadow-sm">
+            <div class="row g-0">
+              <!-- LISTA DE CONTACTOS -->
+              <div class="col-12 col-md-4 col-lg-4 panel-contactos">
+                <div class="p-4">
+                  <div
+                    class="d-flex justify-content-between align-items-center mb-3"
+                  >
+                    <h5 class="fw-bold mb-0">Mis docentes</h5>
+
+                    <span class="badge rounded-pill bg-primary"> 3 </span>
+                  </div>
+
+                  <!-- BUSCADOR -->
+                  <div class="input-group mb-3">
+                    <span
+                      class="input-group-text border-0 bg-light rounded-start-3"
+                    >
+                      <i class="bi bi-search text-secondary"></i>
+                    </span>
+
+                    <input
+                      type="text"
+                      id="buscarDocente"
+                      class="form-control buscador rounded-end-3"
+                      placeholder="Buscar docente..."
+                    />
+                  </div>
+
+                  <!-- FILTROS -->
+                  <div class="d-flex gap-2 mb-4">
+                    <button
+                      class="btn-filtro activo"
+                      onclick="filtrarMensajes('todos', this)"
+                    >
+                      Todos
+                    </button>
+
+                    <button
+                      class="btn-filtro"
+                      onclick="filtrarMensajes('pendientes', this)"
+                    >
+                      No leídos
+                    </button>
+                  </div>
+
+                  <!-- LISTA DINÁMICA DE CONTACTOS -->
+                  <div id="listaContactos">
+                    <!-- Los contactos se cargarán desde Spring Boot -->
+                  </div>
+
+                  <div id="sinContactos" class="sin-conversacion">
+                    <i class="bi bi-chat-dots fs-3"></i>
+                    <p class="mt-2 mb-0">No se encontraron contactos.</p>
+                  </div>
+
+                  <div id="sinContactos" class="sin-conversacion">
+                    <i class="bi bi-search fs-3"></i>
+                    <p class="mt-2 mb-0">No se encontraron docentes.</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- VENTANA DE CHAT -->
+              <div class="col-12 col-md-8 col-lg-8">
+                <div class="chat">
+                  <!-- CABECERA DEL CHAT -->
+                  <div
+                    class="chat-encabezado d-flex justify-content-between align-items-center"
+                  >
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="avatar" id="avatarChat">?</div>
+
+                      <div>
+                        <h5 class="fw-bold mb-1" id="nombreChat">
+                          Selecciona un contacto
+                        </h5>
+
+                        <small class="text-primary" id="cursoChat">
+                          Mensajería
+                        </small>
+
+                        <div class="estado">
+                          <i
+                            class="bi bi-circle-fill"
+                            style="font-size: 8px"
+                          ></i>
+                          Disponible
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      class="btn btn-light rounded-circle"
+                      title="Información"
+                    >
+                      <i class="bi bi-info-circle text-primary"></i>
+                    </button>
+                  </div>
+
+                  <!-- MENSAJES -->
+                  <div class="chat-cuerpo" id="contenedorMensajes">
+                    <div class="sin-conversacion" id="mensajeInicial">
+                      <i class="bi bi-chat-square-text fs-1"></i>
+
+                      <p class="mt-3">
+                        Selecciona un contacto para iniciar una conversación.
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- AREA PARA ENVIAR -->
+                  <div class="chat-pie">
+                    <div class="d-flex align-items-center gap-2">
+                      <input
+                        type="text"
+                        id="entradaMensaje"
+                        class="form-control entrada-mensaje"
+                        placeholder="Escribe tu mensaje..."
+                        disabled
+                      />
+
+                      <button
+                        class="btn-enviar"
+                        id="btnEnviar"
+                        onclick="enviarMensaje()"
+                        title="Enviar mensaje"
+                        disabled
+                      >
+                        <i class="bi bi-send-fill"></i>
+                      </button>
+                    </div>
+
+                    <small class="text-muted mt-2 d-block">
+                      <i class="bi bi-info-circle me-1"></i>
+                      Presiona Enter para enviar.
+                    </small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script th:inline="javascript">
+      // =====================================================
+      // 1. CONFIGURACIÓN
+      // =====================================================
+
+      const ID_USUARIO_ACTUAL = /*[[${usuario.idUsuario}]]*/ 0;
+      const API = "/api/mensajes";
+
+      let contactosDisponibles = [];
+      let conversaciones = [];
+      let contactoSeleccionado = null;
+      let conversacionActual = null;
+
+      let filtroActual = "todos";
+      let enviandoMensaje = false;
+      let actualizando = false;
+      let ultimoMensajeMostrado = null;
+
+      // =====================================================
+      // 2. FUNCIONES GENERALES
+      // =====================================================
+
+      async function peticionAPI(url, opciones = {}) {
+        const respuesta = await fetch(url, {
+          credentials: "same-origin",
+          ...opciones,
+          headers: {
+            ...(opciones.body
+              ? {
+                  "Content-Type": "application/json",
+                }
+              : {}),
+            ...(opciones.headers || {}),
+          },
+        });
+
+        const texto = await respuesta.text();
+
+        if (!respuesta.ok) {
+          throw new Error(texto || `Error HTTP ${respuesta.status}`);
+        }
+
+        if (!texto) {
+          return null;
+        }
+
+        try {
+          return JSON.parse(texto);
+        } catch {
+          return texto;
+        }
+      }
+
+      function obtenerHora(fecha) {
+        if (!fecha) return "";
+
+        let fechaConvertida;
+
+        if (Array.isArray(fecha)) {
+          fechaConvertida = new Date(
+            fecha[0],
+            fecha[1] - 1,
+            fecha[2],
+            fecha[3] || 0,
+            fecha[4] || 0,
+            fecha[5] || 0,
+          );
+        } else {
+          fechaConvertida = new Date(fecha);
+        }
+
+        if (isNaN(fechaConvertida.getTime())) {
+          return "";
+        }
+
+        return fechaConvertida.toLocaleTimeString("es-PE", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+
+      function mostrarError(mensaje) {
+        console.error(mensaje);
+        alert(mensaje);
+      }
+
+      // =====================================================
+      // 3. CARGAR CONTACTOS Y CONVERSACIONES
+      // =====================================================
+
+      async function cargarContactos() {
+        try {
+          const [resultadoContactos, resultadoConversaciones] =
+            await Promise.all([
+              peticionAPI(`${API}/contactos`),
+              peticionAPI(`${API}/conversaciones`),
+            ]);
+
+          contactosDisponibles = Array.isArray(resultadoContactos)
+            ? resultadoContactos
+            : [];
+
+          conversaciones = Array.isArray(resultadoConversaciones)
+            ? resultadoConversaciones
+            : [];
+
+          renderizarContactos();
+
+          actualizarEstadisticas();
+        } catch (error) {
+          console.error("Error al cargar contactos:", error);
+
+          mostrarError("No se pudieron cargar los contactos: " + error.message);
+        }
+      }
+
+      // =====================================================
+      // 4. BUSCAR CONVERSACIÓN DE UN CONTACTO
+      // =====================================================
+
+      function obtenerConversacionContacto(idUsuario) {
+        return conversaciones.find(
+          (conversacion) =>
+            Number(conversacion.idOtroUsuario) === Number(idUsuario),
+        );
+      }
+
+      // =====================================================
+      // 5. CREAR TARJETA DE CONTACTO
+      // =====================================================
+
+      function crearElementoContacto(contacto) {
+        const conversacion = obtenerConversacionContacto(contacto.idUsuario);
+
+        const noLeidos = conversacion
+          ? Number(conversacion.mensajesNoLeidos || 0)
+          : 0;
+
+        const elemento = document.createElement("div");
+
+        elemento.className = "contacto";
+
+        elemento.dataset.id = contacto.idUsuario;
+        elemento.dataset.nombre = contacto.nombre || "";
+        elemento.dataset.rol = contacto.rol || "";
+        elemento.dataset.codigo = contacto.codigo || "";
+        elemento.dataset.pendiente = noLeidos > 0 ? "true" : "false";
+
+        // Avatar
+        const avatar = document.createElement("div");
+
+        avatar.className = "avatar";
+
+        avatar.textContent = (contacto.nombre || "?").charAt(0).toUpperCase();
+
+        // Información del contacto
+        const informacion = document.createElement("div");
+
+        informacion.className = "flex-grow-1 overflow-hidden";
+
+        const filaTitulo = document.createElement("div");
+
+        filaTitulo.className =
+          "d-flex justify-content-between align-items-center";
+
+        const titulo = document.createElement("h6");
+
+        titulo.className = "fw-bold mb-1";
+
+        titulo.textContent = contacto.nombre || "Sin nombre";
+
+        filaTitulo.appendChild(titulo);
+
+        if (noLeidos > 0) {
+          const badge = document.createElement("span");
+
+          badge.className = "badge rounded-pill bg-primary";
+
+          badge.textContent = noLeidos;
+
+          filaTitulo.appendChild(badge);
+        }
+
+        const rol = document.createElement("p");
+
+        rol.className = "text-truncate mb-1";
+
+        rol.textContent = contacto.rol || "Docente";
+
+        const codigo = document.createElement("small");
+
+        codigo.className = "text-primary";
+
+        codigo.textContent = contacto.codigo || "";
+
+        informacion.append(filaTitulo, rol, codigo);
+
+        elemento.append(avatar, informacion);
+
+        elemento.addEventListener("click", () => {
+          seleccionarContacto(contacto);
+        });
+
+        return elemento;
+      }
+
+      // =====================================================
+      // 6. MOSTRAR CONTACTOS
+      // =====================================================
+
+      function renderizarContactos() {
+        const lista = document.getElementById("listaContactos");
+
+        lista.innerHTML = "";
+
+        // Primero aparecen los docentes con mensajes no leídos.
+        const ordenados = [...contactosDisponibles].sort((a, b) => {
+          const conversacionA = obtenerConversacionContacto(a.idUsuario);
+
+          const conversacionB = obtenerConversacionContacto(b.idUsuario);
+
+          const pendientesA = conversacionA
+            ? Number(conversacionA.mensajesNoLeidos || 0)
+            : 0;
+
+          const pendientesB = conversacionB
+            ? Number(conversacionB.mensajesNoLeidos || 0)
+            : 0;
+
+          return pendientesB - pendientesA;
+        });
+
+        ordenados.forEach((contacto) => {
+          const elemento = crearElementoContacto(contacto);
+
+          lista.appendChild(elemento);
+        });
+
+        actualizarVisibilidadSinContactos();
+
+        aplicarFiltros();
+
+        // Mantener seleccionado el contacto actual.
+        if (contactoSeleccionado) {
+          const seleccionado = [...lista.children].find(
+            (elemento) =>
+              Number(elemento.dataset.id) ===
+              Number(contactoSeleccionado.idUsuario),
+          );
+
+          if (seleccionado) {
+            seleccionado.classList.add("activo");
+          }
+        }
+      }
+
+      // =====================================================
+      // 7. CONTROLAR MENSAJE SIN CONTACTOS
+      // =====================================================
+
+      function actualizarVisibilidadSinContactos() {
+        const avisos = document.querySelectorAll("#sinContactos");
+
+        const hayContactos = contactosDisponibles.length > 0;
+
+        avisos.forEach((aviso) => {
+          aviso.style.display = hayContactos ? "none" : "block";
+        });
+      }
+
+      // =====================================================
+      // 8. SELECCIONAR DOCENTE
+      // =====================================================
+
+      async function seleccionarContacto(contacto) {
+        contactoSeleccionado = contacto;
+
+        document.querySelectorAll(".contacto").forEach((elemento) => {
+          elemento.classList.remove("activo");
+        });
+
+        const elementoSeleccionado = [
+          ...document.querySelectorAll(".contacto"),
+        ].find(
+          (elemento) =>
+            Number(elemento.dataset.id) === Number(contacto.idUsuario),
+        );
+
+        if (elementoSeleccionado) {
+          elementoSeleccionado.classList.add("activo");
+        }
+
+        document.getElementById("nombreChat").textContent = contacto.nombre;
+
+        document.getElementById("avatarChat").textContent = contacto.nombre
+          .charAt(0)
+          .toUpperCase();
+
+        document.getElementById("cursoChat").textContent =
+          contacto.rol || "Docente";
+
+        document.getElementById("entradaMensaje").disabled = true;
+
+        document.getElementById("btnEnviar").disabled = true;
+
+        document.getElementById("contenedorMensajes").innerHTML = `
+            <div class="sin-conversacion">
+                <i class="bi bi-chat-square-text fs-1"></i>
+                <p class="mt-3">Cargando conversación...</p>
+            </div>
+        `;
+
+        try {
+          // Recuperar la conversación existente o crear una nueva.
+          conversacionActual = await peticionAPI(`${API}/conversaciones`, {
+            method: "POST",
+            body: JSON.stringify({
+              idDestinatario: contacto.idUsuario,
+            }),
+          });
+
+          ultimoMensajeMostrado = null;
+
+          await cargarHistorial();
+
+          await marcarComoLeidos();
+
+          await cargarConversaciones();
+
+          document.getElementById("entradaMensaje").disabled = false;
+
+          document.getElementById("btnEnviar").disabled = false;
+
+          document.getElementById("entradaMensaje").focus();
+        } catch (error) {
+          conversacionActual = null;
+
+          mostrarError("No se pudo abrir la conversación: " + error.message);
+        }
+      }
+
+      // =====================================================
+      // 9. CARGAR HISTORIAL
+      // =====================================================
+
+      async function cargarHistorial() {
+        if (!conversacionActual) return;
+
+        const mensajes = await peticionAPI(
+          `${API}/conversaciones/` +
+            `${conversacionActual.idConversacion}/mensajes`,
+        );
+
+        const contenedor = document.getElementById("contenedorMensajes");
+
+        contenedor.innerHTML = "";
+
+        if (!Array.isArray(mensajes) || mensajes.length === 0) {
+          contenedor.innerHTML = `
+                <div class="sin-conversacion">
+                    <i class="bi bi-chat-square-text fs-1"></i>
+                    <p class="mt-3">
+                        Todavía no hay mensajes.
+                        ¡Puedes iniciar la conversación!
+                    </p>
+                </div>
+            `;
+
+          ultimoMensajeMostrado = null;
+
+          return;
+        }
+
+        mensajes.forEach((mensaje) => {
+          dibujarMensaje(mensaje);
+        });
+
+        ultimoMensajeMostrado = mensajes[mensajes.length - 1].idMensaje;
+
+        contenedor.scrollTop = contenedor.scrollHeight;
+      }
+
+      // =====================================================
+      // 10. DIBUJAR MENSAJE
+      // =====================================================
+
+      function dibujarMensaje(mensaje) {
+        const contenedor = document.getElementById("contenedorMensajes");
+
+        const esMio = Number(mensaje.idRemitente) === Number(ID_USUARIO_ACTUAL);
+
+        const fila = document.createElement("div");
+
+        fila.className = esMio ? "fila-mensaje mio" : "fila-mensaje";
+
+        if (!esMio) {
+          const avatar = document.createElement("div");
+
+          avatar.className = "avatar avatar-pequeno";
+
+          avatar.textContent = (mensaje.nombreRemitente || "?")
+            .charAt(0)
+            .toUpperCase();
+
+          fila.appendChild(avatar);
+        }
+
+        const contenido = document.createElement("div");
+
+        contenido.className = "contenido-mensaje";
+
+        const hora = document.createElement("small");
+
+        hora.textContent =
+          (esMio ? "Tú" : mensaje.nombreRemitente) +
+          " · " +
+          obtenerHora(mensaje.fechaEnvio);
+
+        const burbuja = document.createElement("div");
+
+        burbuja.className = "burbuja";
+
+        // Evita interpretar el mensaje como código HTML.
+        burbuja.textContent = mensaje.contenido;
+
+        contenido.append(hora, burbuja);
+
+        fila.appendChild(contenido);
+
+        contenedor.appendChild(fila);
+      }
+
+      // =====================================================
+      // 11. ENVIAR MENSAJE
+      // =====================================================
+
+      async function enviarMensaje() {
+        if (!contactoSeleccionado || !conversacionActual) {
+          alert("Primero selecciona un docente.");
+          return;
+        }
+
+        if (enviandoMensaje) return;
+
+        const input = document.getElementById("entradaMensaje");
+
+        const boton = document.getElementById("btnEnviar");
+
+        const texto = input.value.trim();
+
+        if (!texto) return;
+
+        enviandoMensaje = true;
+
+        boton.disabled = true;
+
+        try {
+          const mensaje = await peticionAPI(
+            `${API}/conversaciones/` +
+              `${conversacionActual.idConversacion}/mensajes`,
+            {
+              method: "POST",
+              body: JSON.stringify({
+                contenido: texto,
+              }),
+            },
+          );
+
+          input.value = "";
+
+          const contenedor = document.getElementById("contenedorMensajes");
+
+          const aviso = contenedor.querySelector(".sin-conversacion");
+
+          if (aviso) {
+            contenedor.innerHTML = "";
+          }
+
+          dibujarMensaje(mensaje);
+
+          ultimoMensajeMostrado = mensaje.idMensaje;
+
+          contenedor.scrollTop = contenedor.scrollHeight;
+
+          await cargarConversaciones();
+        } catch (error) {
+          mostrarError("No se pudo enviar el mensaje: " + error.message);
+        } finally {
+          enviandoMensaje = false;
+
+          boton.disabled = false;
+
+          input.focus();
+        }
+      }
+
+      // =====================================================
+      // 12. MARCAR MENSAJES COMO LEÍDOS
+      // =====================================================
+
+      async function marcarComoLeidos() {
+        if (!conversacionActual) return;
+
+        await peticionAPI(
+          `${API}/conversaciones/` +
+            `${conversacionActual.idConversacion}/leidos`,
+          {
+            method: "PUT",
+          },
+        );
+      }
+
+      // =====================================================
+      // 13. ACTUALIZAR CONVERSACIONES
+      // =====================================================
+
+      async function cargarConversaciones() {
+        const resultado = await peticionAPI(`${API}/conversaciones`);
+
+        conversaciones = Array.isArray(resultado) ? resultado : [];
+
+        renderizarContactos();
+
+        actualizarEstadisticas();
+      }
+
+      // =====================================================
+      // 14. ACTUALIZAR ESTADÍSTICAS
+      // =====================================================
+
+      function actualizarEstadisticas() {
+        const pendientes = conversaciones.reduce(
+          (total, conversacion) =>
+            total + Number(conversacion.mensajesNoLeidos || 0),
+          0,
+        );
+
+        const total = conversaciones.length;
+
+        const elementoPendientes = document.getElementById("totalPendientes");
+
+        const elementoConversaciones = document.getElementById(
+          "totalConversaciones",
+        );
+
+        const elementoBadge = document.getElementById("badgeMensajes");
+
+        if (elementoPendientes) {
+          elementoPendientes.textContent = pendientes;
+        }
+
+        if (elementoConversaciones) {
+          elementoConversaciones.textContent = total;
+        }
+
+        if (elementoBadge) {
+          elementoBadge.textContent = pendientes;
+        }
+      }
+
+      // =====================================================
+      // 15. BUSCAR DOCENTES
+      // =====================================================
+
+      document
+        .getElementById("buscarDocente")
+        .addEventListener("input", aplicarFiltros);
+
+      function aplicarFiltros() {
+        const busqueda = document
+          .getElementById("buscarDocente")
+          .value.toLowerCase()
+          .trim();
+
+        const elementos = document.querySelectorAll(".contacto");
+
+        let encontrados = 0;
+
+        elementos.forEach((elemento) => {
+          const nombre = elemento.dataset.nombre.toLowerCase();
+
+          const rol = elemento.dataset.rol.toLowerCase();
+
+          const codigo = elemento.dataset.codigo.toLowerCase();
+
+          const coincideBusqueda =
+            nombre.includes(busqueda) ||
+            rol.includes(busqueda) ||
+            codigo.includes(busqueda);
+
+          const pendiente = elemento.dataset.pendiente === "true";
+
+          let coincideFiltro = true;
+
+          if (filtroActual === "pendientes") {
+            coincideFiltro = pendiente;
+          }
+
+          const mostrar = coincideBusqueda && coincideFiltro;
+
+          elemento.style.display = mostrar ? "flex" : "none";
+
+          if (mostrar) {
+            encontrados++;
+          }
+        });
+
+        // Mostrar los avisos sin duplicar problemas de IDs.
+        const avisos = document.querySelectorAll("#sinContactos");
+
+        avisos.forEach((aviso) => {
+          if (contactosDisponibles.length === 0) {
+            aviso.style.display = "block";
+          } else {
+            aviso.style.display = encontrados === 0 ? "block" : "none";
+          }
+        });
+      }
+
+      // =====================================================
+      // 16. FILTRAR MENSAJES
+      // =====================================================
+
+      function filtrarMensajes(tipo, boton) {
+        filtroActual = tipo;
+
+        document.querySelectorAll(".btn-filtro").forEach((elemento) => {
+          elemento.classList.remove("activo");
+        });
+
+        boton.classList.add("activo");
+
+        aplicarFiltros();
+      }
+
+      // =====================================================
+      // 17. ENTER PARA ENVIAR
+      // =====================================================
+
+      document
+        .getElementById("entradaMensaje")
+        .addEventListener("keydown", function (evento) {
+          if (evento.key === "Enter") {
+            evento.preventDefault();
+
+            enviarMensaje();
+          }
+        });
+
+      // =====================================================
+      // 18. ACTUALIZACIÓN AUTOMÁTICA
+      // =====================================================
+
+      async function actualizarBandeja() {
+        if (actualizando) return;
+
+        actualizando = true;
+
+        try {
+          await cargarConversaciones();
+
+          if (conversacionActual) {
+            const mensajes = await peticionAPI(
+              `${API}/conversaciones/` +
+                `${conversacionActual.idConversacion}/mensajes`,
+            );
+
+            if (Array.isArray(mensajes)) {
+              const ultimoMensaje =
+                mensajes.length > 0
+                  ? mensajes[mensajes.length - 1].idMensaje
+                  : null;
+
+              // Solo redibujar si realmente llegó un mensaje nuevo.
+              if (ultimoMensaje !== ultimoMensajeMostrado) {
+                const contenedor =
+                  document.getElementById("contenedorMensajes");
+
+                contenedor.innerHTML = "";
+
+                if (mensajes.length === 0) {
+                  contenedor.innerHTML = `
+                                <div class="sin-conversacion">
+                                    <i class="bi bi-chat-square-text fs-1"></i>
+                                    <p class="mt-3">Todavía no hay mensajes.</p>
+                                </div>
+                            `;
+                } else {
+                  mensajes.forEach((mensaje) => {
+                    dibujarMensaje(mensaje);
+                  });
+
+                  contenedor.scrollTop = contenedor.scrollHeight;
+                }
+
+                ultimoMensajeMostrado = ultimoMensaje;
+              }
+            }
+
+            await marcarComoLeidos();
+
+            await cargarConversaciones();
+          }
+        } catch (error) {
+          console.error("Error al actualizar la bandeja:", error);
+        } finally {
+          actualizando = false;
+        }
+      }
+
+      // =====================================================
+      // 19. INICIAR
+      // =====================================================
+
+      document.addEventListener("DOMContentLoaded", async function () {
+        document.getElementById("entradaMensaje").disabled = true;
+
+        document.getElementById("btnEnviar").disabled = true;
+
+        await cargarContactos();
+
+        // Consultar nuevos mensajes cada 7 segundos.
+        setInterval(actualizarBandeja, 7000);
+      });
+    </script>
+  </body>
+</html>

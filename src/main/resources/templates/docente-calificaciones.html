@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Docente | Calificaciones</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+
+    <style>
+      body {
+        background-color: #f5f7fc;
+        margin: 0;
+        font-family: Arial, sans-serif;
+      }
+
+      .barra-lateral {
+        background-color: #27288f;
+        min-height: 100vh;
+      }
+
+      .opcion-menu {
+        color: rgba(255, 255, 255, 0.85);
+        text-decoration: none;
+        padding: 12px 18px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: 0.2s ease;
+      }
+
+      .opcion-menu:hover,
+      .opcion-menu.activa {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: #fff;
+      }
+
+      .contenido-principal {
+        min-width: 0;
+      }
+
+      .tabla-calificaciones th,
+      .tabla-calificaciones td {
+        vertical-align: middle;
+      }
+
+      .nota-input {
+        max-width: 100px;
+        margin: 0 auto;
+      }
+
+      @media (max-width: 767px) {
+        .barra-lateral {
+          min-height: auto;
+        }
+      }
+    </style>
+      <link rel="stylesheet" th:href="@{/css/tema-color.css}" />
+  </head>
+
+  <body class="tema-docente">
+    <div class="container-fluid min-vh-100 p-0">
+      <div class="row min-vh-100 g-0">
+        <!-- BARRA LATERAL DOCENTE -->
+        <aside class="col-12 col-md-3 col-lg-2 barra-lateral p-3 text-white">
+          <div class="d-flex align-items-center gap-2 mb-5 mt-2">
+            <i class="bi bi-mortarboard-fill fs-2"></i>
+            <span class="fw-bold fs-5">Academia Institucional</span>
+          </div>
+
+          <div class="d-flex flex-column gap-2">
+            <a th:href="@{/docente/cursos}" class="opcion-menu">
+              <i class="bi bi-book fs-5"></i>
+              <span>Cursos</span>
+            </a>
+
+            <a th:href="@{/docente/asistencias}" class="opcion-menu">
+              <i class="bi bi-clipboard-check fs-5"></i>
+              <span>Asistencias</span>
+            </a>
+
+            <a th:href="@{/docente/calificaciones}" class="opcion-menu activa">
+              <i class="bi bi-card-checklist fs-5"></i>
+              <span>Calificaciones</span>
+            </a>
+
+            <a th:href="@{/docente/mensajes}" class="opcion-menu">
+              <i class="bi bi-envelope fs-5"></i>
+              <span>Mensajes</span>
+            </a>
+
+            <a th:href="@{/login}" class="opcion-menu text-danger mt-5">
+              <i class="bi bi-box-arrow-left fs-5"></i>
+              <span>Cerrar sesión</span>
+            </a>
+          </div>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="col-12 col-md-9 col-lg-10 p-3 p-md-4 contenido-principal">
+          <!-- ENCABEZADO -->
+          <div class="mb-4">
+            <h2 class="fw-bold mb-1" style="color: #27288f">Calificaciones</h2>
+            <p class="text-secondary mb-0">
+              Selecciona un curso, registra Nota 1, Nota 2 y/o Nota 3, y presiona Promediar cuando desees calcular el promedio.
+            </p>
+          </div>
+
+          <!-- MENSAJE DE ÉXITO AL AGREGAR NOTA -->
+          <div
+            th:if="${param.guardado}"
+            class="alert alert-success alert-dismissible fade show"
+            role="alert"
+          >
+            <i class="bi bi-check-circle-fill me-2"></i>
+            ¡Nota agregada correctamente! Presiona <strong>Promediar</strong> cuando desees generar el promedio.
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="alert"
+              aria-label="Cerrar"
+            ></button>
+          </div>
+
+          <!-- MENSAJE DE ÉXITO AL PROMEDIAR -->
+          <div
+            th:if="${param.promediado}"
+            class="alert alert-primary alert-dismissible fade show"
+            role="alert"
+          >
+            <i class="bi bi-calculator-fill me-2"></i>
+            ¡Promedio generado y sincronizado con el portal del estudiante!
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="alert"
+              aria-label="Cerrar"
+            ></button>
+          </div>
+
+          <!-- MENSAJE DE ERROR -->
+          <div
+            th:if="${param.error}"
+            class="alert alert-danger alert-dismissible fade show"
+            role="alert"
+          >
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span th:text="${param.error}">
+              Ocurrió un error al guardar las calificaciones.
+            </span>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="alert"
+              aria-label="Cerrar"
+            ></button>
+          </div>
+
+          <!-- ERROR GENERAL DEL CONTROLADOR -->
+          <div
+            th:if="${error != null and param.error == null}"
+            class="alert alert-warning"
+            role="alert"
+            th:text="${error}"
+          ></div>
+
+          <!-- SELECCIÓN DEL CURSO -->
+          <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4">
+              <form th:action="@{/docente/calificaciones}" method="get">
+                <label for="idCurso" class="form-label fw-semibold">
+                  <i class="bi bi-book me-1"></i>
+                  Seleccionar curso
+                </label>
+
+                <select
+                  id="idCurso"
+                  name="idCurso"
+                  class="form-select"
+                  required
+                  onchange="this.form.submit()"
+                >
+                  <option
+                    value=""
+                    disabled
+                    th:if="${idCursoSeleccionado == null}"
+                  >
+                    Selecciona un curso
+                  </option>
+
+                  <option
+                    th:each="c : ${cursos}"
+                    th:value="${c.idCurso}"
+                    th:text="${c.nombreCurso}"
+                    th:selected="${c.idCurso == idCursoSeleccionado}"
+                  ></option>
+                </select>
+              </form>
+            </div>
+          </div>
+
+          <!-- TABLA Y FORMULARIO DE CALIFICACIONES -->
+          <form
+            th:action="@{/docente/calificaciones/guardar}"
+            method="post"
+            th:if="${calificaciones != null and !#lists.isEmpty(calificaciones)}"
+          >
+            <input
+              type="hidden"
+              name="idCurso"
+              th:value="${idCursoSeleccionado}"
+            />
+
+            <input type="hidden" name="idDocente" th:value="${idDocente}" />
+
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+              <!-- CABECERA DE LA TABLA -->
+              <div class="card-header bg-white border-0 p-4">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi bi-people-fill fs-4" style="color: #27288f"></i>
+
+                  <div>
+                    <h5 class="fw-bold mb-1">Lista de estudiantes</h5>
+                    <p class="text-secondary mb-0 small">
+                      Ingresa Nota 1, Nota 2 y/o Nota 3 (0 a 20). Al pulsar <strong>Agregar nota</strong> se mostrará solo la nota registrada; al pulsar <strong>Promediar</strong> se calculará el promedio.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TABLA -->
+              <div class="table-responsive">
+                <table
+                  class="table table-hover tabla-calificaciones text-center mb-0"
+                >
+                  <thead class="table-light">
+                    <tr>
+                      <th class="py-3">Código</th>
+                      <th class="py-3 text-start">Apellidos y nombres</th>
+                      <th class="py-3">Curso</th>
+                      <th class="py-3">Nota 1 (0-20)</th>
+                      <th class="py-3">Nota 2 (0-20)</th>
+                      <th class="py-3">Nota 3 (0-20)</th>
+                      <th class="py-3">Promedio</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    <tr th:each="cal : ${calificaciones}">
+                      <!-- CÓDIGO DEL ESTUDIANTE -->
+                      <td class="fw-bold" th:text="${cal.codigo}">E003</td>
+
+                      <!-- NOMBRE -->
+                      <td class="text-start" th:text="${cal.nombre}">
+                        Nombre del estudiante
+                      </td>
+
+                      <!-- CURSO -->
+                      <td th:text="${cal.curso}">Matemática</td>
+
+                      <!-- NOTA 1 -->
+                      <td>
+                        <input
+                          type="hidden"
+                          name="idsAlumnos"
+                          th:value="${cal.idAlumno}"
+                        />
+
+                        <input
+                          type="number"
+                          name="notas1"
+                          class="form-control text-center nota-input"
+                          min="0"
+                          max="20"
+                          step="0.01"
+                          placeholder="-"
+                          th:value="${cal.nota1}"
+                        />
+                      </td>
+
+                      <!-- NOTA 2 -->
+                      <td>
+                        <input
+                          type="number"
+                          name="notas2"
+                          class="form-control text-center nota-input"
+                          min="0"
+                          max="20"
+                          step="0.01"
+                          placeholder="-"
+                          th:value="${cal.nota2}"
+                        />
+                      </td>
+
+                      <!-- NOTA 3 -->
+                      <td>
+                        <input
+                          type="number"
+                          name="notas3"
+                          class="form-control text-center nota-input"
+                          min="0"
+                          max="20"
+                          step="0.01"
+                          placeholder="-"
+                          th:value="${cal.nota3}"
+                        />
+                      </td>
+
+                      <!-- PROMEDIO -->
+                      <td>
+                        <span
+                          class="badge fs-6 px-3 py-2"
+                          th:classappend="${cal.notaFinal != null ? (cal.notaFinal >= 11 ? 'bg-primary' : 'bg-danger') : 'bg-secondary'}"
+                          th:text="${cal.notaFinal != null ? cal.notaFinal : 'Sin nota'}"
+                        ></span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- BOTONES AGREGAR NOTA Y PROMEDIAR -->
+              <div
+                class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 p-4"
+              >
+                <small class="text-secondary">
+                  <i class="bi bi-info-circle me-1"></i>
+                  Usa <strong>Agregar nota</strong> para guardar las notas sin promediar, y <strong>Promediar</strong> para generar el promedio.
+                </small>
+
+                <div class="d-flex flex-wrap gap-2">
+                  <button
+                    type="submit"
+                    name="accion"
+                    value="agregar"
+                    class="btn btn-primary px-4 fw-bold"
+                    style="background-color: #27288f; border-color: #27288f"
+                  >
+                    <i class="bi bi-plus-circle me-1"></i>
+                    Agregar nota
+                  </button>
+
+                  <button
+                    type="submit"
+                    name="accion"
+                    value="promediar"
+                    class="btn btn-success px-4 fw-bold"
+                  >
+                    <i class="bi bi-calculator me-1"></i>
+                    Promediar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <!-- CUANDO NO HAY ALUMNOS PARA MOSTRAR -->
+          <div
+            th:if="${calificaciones != null and #lists.isEmpty(calificaciones) and error == null}"
+            class="card border-0 shadow-sm rounded-4"
+          >
+            <div class="card-body text-center py-5">
+              <i class="bi bi-people fs-1 text-secondary"></i>
+              <h5 class="fw-bold mt-3">No hay estudiantes para mostrar</h5>
+              <p class="text-secondary mb-0">
+                No se encontraron alumnos registrados en tu sección asignada.
+              </p>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

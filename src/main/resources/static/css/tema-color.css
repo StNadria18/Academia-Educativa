@@ -1,0 +1,88 @@
+/* ===== Tema colorido (Bootstrap + toques propios) =====
+   Estudiante: violeta -> azul  |  Docente: verde azulado -> azul
+   Se carga DESPUÉS del <style> de cada página para sobrescribirlo. */
+
+body.tema-estudiante { --c1:#6a11cb; --c2:#2575fc; --acc:#ffb703; --suave:#f1ecff; --fondo1:#f3f0ff; --fondo2:#eaf3ff; }
+body.tema-docente    { --c1:#0b8f7a; --c2:#1b6ca8; --acc:#ff7a59; --suave:#e3f7f2; --fondo1:#eafaf5; --fondo2:#e8f2fc; }
+
+body.tema-estudiante, body.tema-docente {
+  background: linear-gradient(135deg, var(--fondo1), var(--fondo2)) fixed !important;
+  font-family: "Segoe UI", system-ui, Arial, sans-serif;
+}
+
+/* ---- Barra lateral ---- */
+.tema-estudiante .barra-lateral, .tema-docente .barra-lateral,
+.tema-estudiante [style*="background-color: #27288f"], .tema-docente [style*="background-color: #27288f"] {
+  background: linear-gradient(180deg, var(--c1), var(--c2)) !important;
+  box-shadow: 4px 0 18px rgba(0,0,0,.15);
+}
+.tema-estudiante .opcion-menu:hover, .tema-docente .opcion-menu:hover { background: rgba(255,255,255,.22); transform: translateX(3px); }
+.tema-estudiante .opcion-menu.activa, .tema-docente .opcion-menu.activa {
+  background: rgba(255,255,255,.28); color:#fff; font-weight:600;
+  box-shadow: inset 4px 0 0 var(--acc);
+}
+.tema-estudiante .opcion-menu i, .tema-docente .opcion-menu i { color: var(--acc); }
+.tema-estudiante .opcion-menu.text-danger, .tema-docente .opcion-menu.text-danger { color:#ffd6d6 !important; }
+
+/* ---- Títulos ---- */
+.tema-estudiante main h2, .tema-docente main h2,
+.tema-estudiante h2.fw-bold, .tema-docente h2.fw-bold {
+  background: linear-gradient(90deg, var(--c1), var(--c2));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--c1) !important;
+}
+.tema-estudiante h4[style*="color"], .tema-docente h4[style*="color"] { color: var(--c1) !important; }
+
+/* ---- Tarjetas ---- */
+.tema-estudiante .card, .tema-docente .card { border-radius: 1rem; transition: transform .2s ease, box-shadow .2s ease; }
+.tema-estudiante .card.shadow-sm, .tema-docente .card.shadow-sm { border-top: 4px solid var(--c2) !important; }
+.tema-estudiante .card.shadow-sm:hover, .tema-docente .card.shadow-sm:hover {
+  transform: translateY(-3px); box-shadow: 0 .8rem 1.6rem rgba(0,0,0,.14) !important;
+}
+/* Tarjetas en fila con colores rotativos (cursos, materiales, etc.) */
+main .row > div:nth-child(4n+1) > .card.shadow-sm { border-top-color:#6a11cb !important; }
+main .row > div:nth-child(4n+2) > .card.shadow-sm { border-top-color:#2575fc !important; }
+main .row > div:nth-child(4n+3) > .card.shadow-sm { border-top-color:#ff7a59 !important; }
+main .row > div:nth-child(4n+4) > .card.shadow-sm { border-top-color:#20c997 !important; }
+
+/* ---- Tablas ---- */
+.tema-estudiante .table-light, .tema-docente .table-light { --bs-table-bg: transparent; }
+.tema-estudiante .table-light th, .tema-docente .table-light th,
+.tema-estudiante thead th, .tema-docente thead th {
+  background: linear-gradient(90deg, var(--c1), var(--c2)) !important; color:#fff !important;
+  border: 0; padding-top:.85rem; padding-bottom:.85rem;
+}
+.tema-estudiante .table-hover > tbody > tr:hover > *, .tema-docente .table-hover > tbody > tr:hover > * {
+  --bs-table-hover-bg: var(--suave); background-color: var(--suave);
+}
+
+/* ---- Botones ---- */
+.tema-estudiante .btn-primary, .tema-docente .btn-primary,
+.tema-estudiante .btn[style*="27288f"], .tema-docente .btn[style*="27288f"] {
+  background: linear-gradient(90deg, var(--c1), var(--c2)) !important; border: 0 !important; color:#fff !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,.18); transition: transform .15s ease, filter .15s ease;
+}
+.tema-estudiante .btn-primary:hover, .tema-docente .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.tema-estudiante .btn-outline-primary, .tema-docente .btn-outline-primary { color: var(--c1); border-color: var(--c1); }
+.tema-estudiante .btn-outline-primary:hover, .tema-docente .btn-outline-primary:hover { background: var(--c1); color:#fff; }
+
+/* ---- Insignias (notas, estados) ---- */
+.tema-estudiante .badge.bg-primary, .tema-docente .badge.bg-primary {
+  background: linear-gradient(90deg, var(--c1), var(--c2)) !important;
+}
+.tema-estudiante .badge.bg-success, .tema-docente .badge.bg-success { background: linear-gradient(90deg,#11998e,#38ef7d) !important; color:#06382f; }
+.tema-estudiante .badge.bg-danger,  .tema-docente .badge.bg-danger  { background: linear-gradient(90deg,#eb3349,#f45c43) !important; }
+.tema-estudiante .badge.bg-warning, .tema-docente .badge.bg-warning { background: linear-gradient(90deg,#f7971e,#ffd200) !important; color:#5a3b00 !important; }
+.tema-estudiante .badge.bg-light, .tema-docente .badge.bg-light {
+  background: #fff4d6 !important; color:#8a5a00 !important; border:1px solid #ffd77a !important;
+}
+.tema-estudiante .badge.text-primary, .tema-docente .badge.text-primary { color: var(--c1) !important; background: var(--suave) !important; }
+
+/* ---- Formularios y alertas ---- */
+.tema-estudiante .form-control:focus, .tema-docente .form-control:focus,
+.tema-estudiante .form-select:focus,  .tema-docente .form-select:focus {
+  border-color: var(--c2); box-shadow: 0 0 0 .2rem rgba(37,117,252,.18);
+}
+.tema-estudiante .progress-bar, .tema-docente .progress-bar { background: linear-gradient(90deg, var(--c1), var(--c2)) !important; }
+.tema-estudiante .modal-header, .tema-docente .modal-header { background: linear-gradient(90deg, var(--c1), var(--c2)); color:#fff; }
+.tema-estudiante .modal-header .btn-close, .tema-docente .modal-header .btn-close { filter: invert(1); }

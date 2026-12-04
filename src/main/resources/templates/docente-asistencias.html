@@ -1,0 +1,111 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docente - Asistencias</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <style>
+    body { background-color: #f5f7fc; margin: 0; font-family: Arial, sans-serif; }
+    .barra-lateral { background-color: #27288f; min-height: 100vh; }
+    .opcion-menu { color: rgba(255, 255, 255, 0.85); text-decoration: none; padding: 12px 18px; border-radius: 12px; display: flex; align-items: center; gap: 12px; transition: 0.2s ease; }
+    .opcion-menu:hover, .opcion-menu.activa { background-color: rgba(255, 255, 255, 0.2); color: #fff; }
+  </style>
+    <link rel="stylesheet" th:href="@{/css/tema-color.css}" />
+  </head>
+<body class="tema-docente">
+  <div class="container-fluid min-vh-100 p-0">
+    <div class="row min-vh-100 g-0">
+      <aside class="col-12 col-md-3 col-lg-2 barra-lateral p-3 text-white">
+        <div class="d-flex align-items-center gap-2 mb-5 mt-2">
+          <i class="bi bi-mortarboard-fill fs-2"></i>
+          <span class="fw-bold fs-5">Academia Institucional</span>
+        </div>
+        <div class="d-flex flex-column gap-2">
+          <a th:href="@{/docente/cursos}" class="opcion-menu"><i class="bi bi-book fs-5"></i><span>Cursos</span></a>
+          <a th:href="@{/docente/asistencias}" class="opcion-menu activa"><i class="bi bi-clipboard-check fs-5"></i><span>Asistencias</span></a>
+          <a th:href="@{/docente/calificaciones}" class="opcion-menu"><i class="bi bi-card-checklist fs-5"></i><span>Calificaciones</span></a>
+          <a th:href="@{/docente/mensajes}" class="opcion-menu"><i class="bi bi-envelope fs-5"></i><span>Mensajes</span></a>
+          <a th:href="@{/login}" class="opcion-menu text-danger mt-5"><i class="bi bi-box-arrow-left fs-5"></i><span>Cerrar Sesión</span></a>
+        </div>
+      </aside>
+
+      <main class="col-12 col-md-9 col-lg-10 p-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+          <div>
+            <h2 class="fw-bold mb-1" style="color: #27288f;">
+              Bienvenido Docente, <span th:text="${usuario != null ? usuario.nombre : 'Docente'}"></span>
+            </h2>
+            <p class="text-muted mb-0">
+              Sección asignada: <strong th:text="${usuario != null and usuario.seccion != null ? usuario.seccion.nombreSeccion : 'Sin sección'}"></strong>
+              | Fecha: <strong th:text="${fechaSeleccionada}"></strong>
+            </p>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <form th:action="@{/docente/asistencias}" method="get" class="d-flex gap-2">
+              <input type="date" name="fecha" class="form-control form-control-sm" th:value="${fechaSeleccionada}" onchange="this.form.submit()" />
+            </form>
+
+            <div class="btn-group shadow-sm">
+              <a th:href="@{/docente/asistencias(estado='todos', fecha=${fechaSeleccionada})}" class="btn btn-outline-primary"
+                th:classappend="${estadoActual == 'todos' ? 'active' : ''}">Todos</a>
+              <a th:href="@{/docente/asistencias(estado='asistio', fecha=${fechaSeleccionada})}" class="btn btn-outline-success"
+                th:classappend="${estadoActual == 'asistio' ? 'active' : ''}">Asistió</a>
+              <a th:href="@{/docente/asistencias(estado='no-asistio', fecha=${fechaSeleccionada})}" class="btn btn-outline-danger"
+                th:classappend="${estadoActual == 'no-asistio' ? 'active' : ''}">No asistió</a>
+            </div>
+          </div>
+        </div>
+
+        <div th:if="${success}" class="alert alert-success py-2 small" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger py-2 small" th:text="${error}"></div>
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 text-center">
+              <thead class="table-light">
+                <tr>
+                  <th>Código</th>
+                  <th class="text-start">Apellidos y Nombres</th>
+                  <th>Curso</th>
+                  <th>Estado</th>
+                  <th>Actualizar</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:if="${#lists.isEmpty(asistencias)}">
+                  <td colspan="5" class="text-muted py-4">No hay estudiantes registrados en esta sección.</td>
+                </tr>
+                <tr th:each="a : ${asistencias}">
+                  <td class="fw-bold" th:text="${a.codigo}"></td>
+                  <td class="text-start" th:text="${a.nombre}"></td>
+                  <td th:text="${a.curso}"></td>
+                  <td>
+                    <span th:if="${a.estado == 'asistio'}" class="badge bg-success">Asistió</span>
+                    <span th:if="${a.estado == 'no-asistio'}" class="badge bg-danger">No asistió</span>
+                    <span th:if="${a.estado == null or a.estado == ''}" class="badge bg-secondary">Pendiente</span>
+                  </td>
+                  <td>
+                    <form th:action="@{/docente/asistencias/actualizar}" method="post" class="d-inline-flex gap-2">
+                      <input type="hidden" name="idAlumno" th:value="${a.idAlumno}" />
+                      <input type="hidden" name="fecha" th:value="${fechaSeleccionada}" />
+                      <button type="submit" name="estado" value="asistio" class="btn btn-sm btn-outline-success" title="Presente">
+                        <i class="bi bi-check-lg"></i>
+                      </button>
+                      <button type="submit" name="estado" value="no-asistio" class="btn btn-sm btn-outline-danger" title="Falta">
+                        <i class="bi bi-x-lg"></i>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

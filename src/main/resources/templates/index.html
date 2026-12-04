@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academia Institucional - Inicio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body class="bg-light">
+
+    <div th:replace="~{layout/navbar :: navbar}"></div>
+
+    <header class="text-white text-center py-5" style="background: linear-gradient(rgba(0, 27, 56, 0.88), rgba(0, 27, 56, 0.88)), url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=1200') center/cover; padding: 100px 20px;">
+        <div class="container py-5">
+            <span class="badge px-3 py-2 text-dark mb-3 fw-bold" style="background-color: #ffd43b;">EXCELENCIA ACADÉMICA</span>
+            <h1 class="display-3 fw-bold mb-3">Forjando el futuro con rigor y visión</h1>
+            <p class="lead col-lg-8 mx-auto text-light mb-4">Programas educativos de vanguardia diseñados para formar líderes capaces de transformar el entorno profesional.</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a th:href="@{/propuesta-educativa}" class="btn btn-lg fw-bold" style="background-color: #ffd43b; color: #001b38;">Explorar Programas</a>
+                <a th:href="@{/nosotros}" class="btn btn-outline-light btn-lg">Nuestra Misión</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="container my-5 py-4">
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="card h-100 p-4 border-0 shadow-sm rounded-4">
+                    <i class="bi bi-mortarboard fs-1 text-primary mb-3"></i>
+                    <h4 class="fw-bold" style="color: #001b38;">Pregrado y Posgrado</h4>
+                    <p class="text-muted">Mallas curriculares diseñadas bajo estándares nacionales e internacionales de calidad.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 p-4 border-0 shadow-sm rounded-4">
+                    <i class="bi bi-building-check fs-1 text-warning mb-3"></i>
+                    <h4 class="fw-bold" style="color: #001b38;">Sedes Modernas</h4>
+                    <p class="text-muted">Laboratorios, bibliotecas y campus conectados para el máximo rendimiento de la comunidad.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 p-4 border-0 shadow-sm rounded-4">
+                    <i class="bi bi-shield-lock fs-1 text-success mb-3"></i>
+                    <h4 class="fw-bold" style="color: #001b38;">Acceso Centralizado</h4>
+                    <p class="text-muted">Gestión de usuarios y consultas en línea para alumnos, docentes y administradores.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="text-center text-white py-3" style="background-color: #001b38;">
+        <p class="mb-0 small">&copy; 2026 Academia Institucional - Todos los derechos reservados.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

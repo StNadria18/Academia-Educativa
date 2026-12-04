@@ -1,0 +1,505 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Panel Administrador - Gestión de Cuentas</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+  </head>
+  <body class="bg-light">
+    <!-- Navegación Administrador -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4 shadow-sm">
+      <a class="navbar-brand fw-bold text-white" th:href="@{/admin}">
+        <i class="bi bi-shield-lock-fill text-warning me-2"></i>Panel
+        Administrador
+      </a>
+      <div class="ms-auto d-flex gap-2 align-items-center">
+        <a
+          th:href="@{/api/admin/usuarios}"
+          target="_blank"
+          class="btn btn-sm btn-outline-light"
+          title="Ver JSON RESTful"
+        >
+          <i class="bi bi-braces me-1"></i> API REST JSON
+        </a>
+        <a
+          th:href="@{/admin/reporte-alumnos}"
+          class="btn btn-sm btn-info text-white"
+        >
+          <i class="bi bi-file-earmark-text me-1"></i> Reporte DTO
+        </a>
+        <a
+          th:href="@{/admin/consulta-cascada}"
+          class="btn btn-sm btn-warning fw-bold"
+        >
+          <i class="bi bi-layers-half me-1"></i> Cascada Secciones
+        </a>
+        <a th:href="@{/login}" class="btn btn-sm btn-danger ms-2"
+          ><i class="bi bi-box-arrow-left"></i> Salir</a
+        >
+      </div>
+    </nav>
+
+    <div class="container my-4">
+      <!-- Alertas Flash -->
+      <div
+        th:if="${error}"
+        class="alert alert-danger alert-dismissible fade show"
+        role="alert"
+      >
+        <i class="bi bi-exclamation-triangle-fill me-2"></i
+        ><span th:text="${error}"></span>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+        ></button>
+      </div>
+      <div
+        th:if="${success}"
+        class="alert alert-success alert-dismissible fade show"
+        role="alert"
+      >
+        <i class="bi bi-check-circle-fill me-2"></i
+        ><span th:text="${success}"></span>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+        ></button>
+      </div>
+
+      <div class="row g-4">
+        <!-- Tabla de Usuarios desde MySQL -->
+        <div class="col-lg-8">
+          <div class="card shadow-sm border-0 rounded-4">
+            <div
+              class="card-header bg-white p-3 border-bottom d-flex justify-content-between align-items-center"
+            >
+              <h5 class="mb-0 fw-bold text-primary">
+                <i class="bi bi-database me-2"></i>Directorio Activo (MySQL)
+              </h5>
+              <form th:action="@{/admin}" method="get" class="d-flex gap-2">
+                <input
+                  type="text"
+                  name="buscar"
+                  th:value="${buscar}"
+                  class="form-control form-control-sm"
+                  placeholder="Buscar nombre o rol..."
+                />
+                <button type="submit" class="btn btn-sm btn-primary">
+                  <i class="bi bi-search"></i>
+                </button>
+              </form>
+            </div>
+
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 text-center">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Código / DNI</th>
+                      <th class="text-start">Nombre / Correo / Teléfono</th>
+                      <th>Rol</th>
+                      <th>Sección</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="u : ${usuarios}">
+                      <td>
+                        <div class="fw-bold" th:text="${u.codigo}"></div>
+                        <small
+                          class="text-muted"
+                          th:text="${u.dni != null ? 'DNI: ' + u.dni : 'Sin DNI'}"
+                        ></small>
+                      </td>
+                      <td class="text-start">
+                        <div class="fw-bold" th:text="${u.nombre}"></div>
+                        <small class="text-muted d-block" th:text="${u.correo}"></small>
+                        <small
+                          class="text-secondary"
+                          th:if="${u.telefono != null and !u.telefono.isEmpty()}"
+                        >
+                          <i class="bi bi-telephone-fill me-1"></i
+                          ><span th:text="${u.telefono}"></span>
+                        </small>
+                      </td>
+                      <td>
+                        <span
+                          class="badge bg-secondary"
+                          th:text="${u.rol}"
+                        ></span>
+                      </td>
+                      <td>
+                        <span
+                          class="badge bg-light text-dark border"
+                          th:text="${u.seccion != null ? u.seccion.nombreSeccion : 'N/A'}"
+                        ></span>
+                      </td>
+                      <td>
+                        <span
+                          th:if="${u.estado == 'ACTIVO'}"
+                          class="badge bg-success"
+                          >ACTIVO</span
+                        >
+                        <span
+                          th:if="${u.estado == 'INACTIVO'}"
+                          class="badge bg-danger"
+                          >INACTIVO</span
+                        >
+                      </td>
+                      <td>
+                        <a
+                          th:href="@{/admin(codVer=${u.idUsuario})}"
+                          class="btn btn-sm btn-info text-white"
+                          title="Ver Ficha"
+                          ><i class="bi bi-eye"></i
+                        ></a>
+                        <a
+                          th:href="@{/admin/usuarios/estado/{id}(id=${u.idUsuario})}"
+                          class="btn btn-sm btn-warning text-dark"
+                          title="Cambiar Estado"
+                          ><i class="bi bi-arrow-repeat"></i
+                        ></a>
+                        <a
+                          th:href="@{/admin/usuarios/eliminar/{id}(id=${u.idUsuario})}"
+                          class="btn btn-sm btn-danger"
+                          title="Eliminar"
+                          onclick="return confirm('¿Eliminar usuario?');"
+                          ><i class="bi bi-trash"></i
+                        ></a>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulario de Creación con DNI (API RENIEC), Cursos Docente y Sección -->
+        <div class="col-lg-4">
+          <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-primary text-white p-3">
+              <h5 class="mb-0 fw-bold">
+                <i class="bi bi-person-plus-fill me-2"></i>Registrar Cuenta
+              </h5>
+            </div>
+            <div class="card-body p-4">
+              <form th:action="@{/admin/usuarios/guardar}" method="post">
+                <!-- DNI con botón de consulta API RENIEC -->
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">DNI:</label>
+                  <div class="input-group">
+                    <input
+                      type="text"
+                      id="txtDni"
+                      name="dni"
+                      maxlength="8"
+                      pattern="\d{8}"
+                      class="form-control"
+                      required
+                      placeholder="Ej. 08500743"
+                    />
+                    <button
+                      type="button"
+                      id="btnBuscarDni"
+                      class="btn btn-outline-primary"
+                      onclick="consultarReniec()"
+                    >
+                      <i class="bi bi-search"></i> RENIEC
+                    </button>
+                  </div>
+                  <div id="msgReniec" class="form-text"></div>
+                </div>
+
+                <!-- Nombres y Apellidos -->
+                <div class="mb-3">
+                  <label class="form-label small fw-bold"
+                    >Nombres y Apellidos:</label
+                  >
+                  <input
+                    type="text"
+                    id="txtNombre"
+                    name="nombre"
+                    class="form-control"
+                    required
+                    placeholder="Se autocompleta con DNI o ingresa manual"
+                  />
+                </div>
+
+                <!-- Teléfono -->
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">Teléfono:</label>
+                  <input
+                    type="tel"
+                    name="telefono"
+                    maxlength="15"
+                    class="form-control"
+                    required
+                    placeholder="Ej. 987654321"
+                  />
+                </div>
+
+                <!-- Correo Electrónico -->
+                <div class="mb-3">
+                  <label class="form-label small fw-bold"
+                    >Correo Electrónico (Institucional):</label
+                  >
+                  <input
+                    type="email"
+                    name="correo"
+                    class="form-control"
+                    required
+                    placeholder="usuario@institucion.edu.pe"
+                  />
+                  <div class="form-text small">
+                    Este correo será su usuario institucional de acceso.
+                  </div>
+                </div>
+
+                <!-- Contraseña -->
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">Contraseña:</label>
+                  <input
+                    type="password"
+                    name="contrasena"
+                    class="form-control"
+                    required
+                    placeholder="••••••"
+                  />
+                </div>
+
+                <!-- Tipo de Rol -->
+                <div class="mb-3">
+                  <label class="form-label small fw-bold">Tipo de Rol:</label>
+                  <select
+                    name="rol"
+                    id="cboRol"
+                    class="form-select"
+                    required
+                    onchange="actualizarCamposRol()"
+                  >
+                    <option value="Estudiante">Estudiante</option>
+                    <option value="Docente">Docente (1 por Sección)</option>
+                    <option value="Administrador">Administrador</option>
+                  </select>
+                </div>
+
+                <!-- Lista de Cursos (Visible solo cuando se elige Docente) -->
+                <div
+                  id="bloqueCursosDocente"
+                  class="mb-3 p-3 rounded-3 border bg-light"
+                  style="display: none"
+                >
+                  <label class="form-label small fw-bold text-primary mb-2">
+                    <i class="bi bi-journal-bookmark-fill me-1"></i> Cursos que dictará el Docente:
+                  </label>
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      name="cursosSeleccionados"
+                      value="Matemática"
+                      id="cMat"
+                    />
+                    <label class="form-check-label small" for="cMat">Matemática</label>
+                  </div>
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      name="cursosSeleccionados"
+                      value="Comunicación"
+                      id="cCom"
+                    />
+                    <label class="form-check-label small" for="cCom">Comunicación</label>
+                  </div>
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      name="cursosSeleccionados"
+                      value="Ciencia y Tecnología"
+                      id="cCyt"
+                    />
+                    <label class="form-check-label small" for="cCyt">Ciencia y Tecnología</label>
+                  </div>
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      name="cursosSeleccionados"
+                      value="Educación Cívica"
+                      id="cCiv"
+                    />
+                    <label class="form-check-label small" for="cCiv">Educación Cívica</label>
+                  </div>
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      name="cursosSeleccionados"
+                      value="Historia del Perú"
+                      id="cHp"
+                    />
+                    <label class="form-check-label small" for="cHp">Historia del Perú</label>
+                  </div>
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      name="cursosSeleccionados"
+                      value="Historia Universal"
+                      id="cHu"
+                    />
+                    <label class="form-check-label small" for="cHu">Historia Universal</label>
+                  </div>
+                </div>
+
+                <!-- Asignar Sección -->
+                <div class="mb-3" id="bloqueSeccion">
+                  <label class="form-label small fw-bold"
+                    >Asignar Sección:</label
+                  >
+                  <select name="idSeccion" class="form-select">
+                    <option value="">Seleccione Sección...</option>
+                    <option
+                      th:each="s : ${secciones}"
+                      th:value="${s.idSeccion}"
+                      th:text="${s.nombreSeccion}"
+                    ></option>
+                  </select>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 fw-bold">
+                  <i class="bi bi-save me-1"></i> GUARDAR EN MYSQL
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Detalle -->
+    <div
+      class="modal fade"
+      id="modalUsuario"
+      tabindex="-1"
+      aria-hidden="true"
+      th:if="${usuarioSeleccionado != null}"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header bg-dark text-white">
+            <h5 class="modal-title">Ficha del Usuario</h5>
+            <a th:href="@{/admin}" class="btn-close btn-close-white"></a>
+          </div>
+          <div class="modal-body">
+            <p>
+              <strong>Código:</strong>
+              <span th:text="${usuarioSeleccionado.codigo}"></span>
+            </p>
+            <p>
+              <strong>DNI:</strong>
+              <span
+                th:text="${usuarioSeleccionado.dni != null ? usuarioSeleccionado.dni : 'No registrado'}"
+              ></span>
+            </p>
+            <p>
+              <strong>Nombres y Apellidos:</strong>
+              <span th:text="${usuarioSeleccionado.nombre}"></span>
+            </p>
+            <p>
+              <strong>Teléfono:</strong>
+              <span
+                th:text="${usuarioSeleccionado.telefono != null ? usuarioSeleccionado.telefono : 'No registrado'}"
+              ></span>
+            </p>
+            <p>
+              <strong>Correo Institucional:</strong>
+              <span th:text="${usuarioSeleccionado.correo}"></span>
+            </p>
+            <p>
+              <strong>Rol:</strong>
+              <span th:text="${usuarioSeleccionado.rol}"></span>
+            </p>
+            <p>
+              <strong>Sección:</strong>
+              <span
+                th:text="${usuarioSeleccionado.seccion != null ? usuarioSeleccionado.seccion.nombreSeccion : 'Sin sección'}"
+              ></span>
+            </p>
+          </div>
+          <div class="modal-footer">
+            <a th:href="@{/admin}" class="btn btn-secondary">Cerrar</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:if="${usuarioSeleccionado != null}">
+      new bootstrap.Modal(document.getElementById("modalUsuario")).show();
+    </script>
+    <script>
+      function actualizarCamposRol() {
+        const rol = document.getElementById("cboRol").value;
+        const bloqueSeccion = document.getElementById("bloqueSeccion");
+        const bloqueCursos = document.getElementById("bloqueCursosDocente");
+
+        bloqueSeccion.style.display = rol === "Administrador" ? "none" : "block";
+        bloqueCursos.style.display = rol === "Docente" ? "block" : "none";
+      }
+
+      document.addEventListener("DOMContentLoaded", actualizarCamposRol);
+
+      async function consultarReniec() {
+        const dni = document.getElementById("txtDni").value.trim();
+        const msg = document.getElementById("msgReniec");
+        const btn = document.getElementById("btnBuscarDni");
+
+        if (!/^\d{8}$/.test(dni)) {
+          msg.className = "form-text text-danger";
+          msg.textContent = "Ingrese un DNI válido de 8 dígitos.";
+          return;
+        }
+
+        btn.disabled = true;
+        msg.className = "form-text text-primary";
+        msg.textContent = "Consultando RENIEC...";
+
+        try {
+          const response = await fetch(`/api/admin/reniec/${dni}`);
+          const json = await response.json();
+
+          if (response.ok && json.success && json.data) {
+            const d = json.data;
+            document.getElementById("txtNombre").value =
+              `${d.nombres} ${d.apellido_paterno} ${d.apellido_materno}`.trim();
+            msg.className = "form-text text-success";
+            msg.textContent = "Datos obtenidos de RENIEC.";
+          } else {
+            msg.className = "form-text text-warning";
+            msg.textContent =
+              "No encontrado en RENIEC. Ingrese los nombres manualmente.";
+          }
+        } catch (error) {
+          msg.className = "form-text text-danger";
+          msg.textContent = "Error al conectar con el servicio RENIEC.";
+        } finally {
+          btn.disabled = false;
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal Estudiante - Mi Horario</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <style>
+      body {
+        background-color: #f5f7fc;
+        margin: 0;
+        font-family: Arial, sans-serif;
+      }
+      .barra-lateral {
+        background-color: #27288f;
+        min-height: 100vh;
+      }
+      .opcion-menu {
+        color: rgba(255, 255, 255, 0.85);
+        text-decoration: none;
+        padding: 12px 18px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .opcion-menu:hover,
+      .opcion-menu.activa {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: #fff;
+      }
+      .tabla-horario th {
+        background-color: #27288f;
+        color: white;
+        vertical-align: middle;
+      }
+      .curso {
+        background-color: #eef0fa;
+        color: #27288f;
+        padding: 8px;
+        border-radius: 8px;
+        font-weight: 600;
+      }
+      .descanso {
+        background-color: #fff3cd;
+        color: #856404;
+        font-weight: 600;
+      }
+    </style>
+      <link rel="stylesheet" th:href="@{/css/tema-color.css}" />
+  </head>
+  <body class="tema-estudiante">
+    <div class="container-fluid min-vh-100 p-0">
+      <div class="row min-vh-100 g-0">
+        <aside class="col-12 col-md-3 col-lg-2 barra-lateral p-3 text-white">
+          <div class="d-flex align-items-center gap-2 mb-5 mt-2">
+            <i class="bi bi-mortarboard-fill fs-2"></i>
+            <span class="fw-bold fs-5">Academia Institucional</span>
+          </div>
+          <div class="d-flex flex-column gap-2">
+            <a th:href="@{/estudiante}" class="opcion-menu"
+              ><i class="bi bi-house-door fs-5"></i> <span>Mis cursos</span></a
+            >
+            <a th:href="@{/horarios}" class="opcion-menu activa"
+              ><i class="bi bi-calendar3 fs-5"></i> <span>Horarios</span></a
+            >
+            <a th:href="@{/asistencia}" class="opcion-menu"
+              ><i class="bi bi-clipboard-check fs-5"></i>
+              <span>Asistencia</span></a
+            >
+            <a th:href="@{/notas}" class="opcion-menu"
+              ><i class="bi bi-journal-text fs-5"></i> <span>Mis Notas</span></a
+            >
+            <a th:href="@{/promedio}" class="opcion-menu"
+              ><i class="bi bi-bar-chart fs-5"></i> <span>Promedio</span></a
+            >
+            <a th:href="@{/mensajes}" class="opcion-menu"
+              ><i class="bi bi-chat-dots fs-5"></i> <span>Mensajes</span></a
+            >
+            <a th:href="@{/perfil}" class="opcion-menu"
+              ><i class="bi bi-person-circle fs-5"></i>
+              <span>Mi Perfil</span></a
+            >
+            <a th:href="@{/login}" class="opcion-menu text-danger mt-5"
+              ><i class="bi bi-box-arrow-left fs-5"></i>
+              <span>Cerrar Sesión</span></a
+            >
+          </div>
+        </aside>
+
+        <main class="col-12 col-md-9 col-lg-10 p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h2 class="fw-bold mb-1" style="color: #27288f">
+                <i class="bi bi-calendar-week me-2"></i>Mi Horario Semanal
+              </h2>
+              <p class="text-muted mb-0">
+                Distribución de clases de lunes a viernes.
+              </p>
+            </div>
+            <span class="badge bg-primary fs-6 px-3 py-2"
+              >Semestre 2026-II</span
+            >
+          </div>
+
+          <div class="card border-0 shadow-sm rounded-4 p-3 bg-white mb-4">
+            <div class="table-responsive">
+              <table
+                class="table table-bordered text-center align-middle mb-0 tabla-horario"
+              >
+                <thead>
+                  <tr>
+                    <th>Hora</th>
+                    <th>Lunes</th>
+                    <th>Martes</th>
+                    <th>Miércoles</th>
+                    <th>Jueves</th>
+                    <th>Viernes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="fw-bold text-primary">08:00 - 10:00</td>
+                    <td><div class="curso">Aritmética</div></td>
+                    <td><div class="curso">Comunicación</div></td>
+                    <td><div class="curso">Aritmética</div></td>
+                    <td><div class="curso">Historia</div></td>
+                    <td><div class="curso">Comunicación</div></td>
+                  </tr>
+                  <tr>
+                    <td class="fw-bold text-primary">10:00 - 10:30</td>
+                    <td colspan="5" class="descanso">
+                      <i class="bi bi-cup-hot me-1"></i> Descanso
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="fw-bold text-primary">10:30 - 12:30</td>
+                    <td><div class="curso">Historia</div></td>
+                    <td><div class="curso">Aritmética</div></td>
+                    <td><div class="curso">Comunicación</div></td>
+                    <td><div class="curso">Historia</div></td>
+                    <td><div class="curso">Aritmética</div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

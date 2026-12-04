@@ -1,0 +1,444 @@
+<!--docente-calificaciones-->
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Docente | Calificaciones</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+
+    <style>
+      body {
+        background-color: #f5f7fc;
+        margin: 0;
+        font-family: Arial, sans-serif;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container-fluid min-vh-100 p-0">
+      <!-- ENCABEZADO DEL CURSO -->
+      <header class="encabezado-pagina p-3 p-md-4">
+        <div class="informacion-curso">
+          <a href="docente-cursos-2.html" class="volver">
+            ← Volver a mis cursos
+          </a>
+
+          <span class="etiqueta-superior"> GESTIÓN ACADÉMICA </span>
+
+          <h1 id="nombreCurso">Aritmética</h1>
+
+          <p id="gradoCurso" class="grado-encabezado">3er grado</p>
+
+          <p id="nombreBimestre">Primer Bimestre</p>
+        </div>
+
+        <div class="informacion-docente">
+          <div class="avatar-docente">D</div>
+
+          <div>
+            <strong>Docente</strong>
+            <span>correo institucional</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- NAVEGACIÓN DEL BIMESTRE -->
+      <nav class="navegacion-bimestre" aria-label="Secciones académicas">
+        <a href="docente-cursos-bimestre.html" class="enlace-bimestre">
+          <span>▤</span>
+          Materiales
+        </a>
+
+        <a href="calificaciones2.html" class="enlace-bimestre activo">
+          <span>☑</span>
+          Calificaciones
+        </a>
+
+        <a href="asistencias.html" class="enlace-bimestre">
+          <span>◷</span>
+          Asistencias
+        </a>
+      </nav>
+
+      <!-- CONTENIDO DE CALIFICACIONES -->
+      <div class="row g-0">
+        <main class="col-12 col-lg-8 p-3 p-md-4">
+          <div class="mb-4">
+            <h2 class="fw-bold mb-1">Calificaciones</h2>
+
+            <p class="text-secondary mb-0">
+              Revisa las tareas entregadas y registra las calificaciones de tus
+              estudiantes.
+            </p>
+          </div>
+
+          <div
+            class="card border-0 rounded-4 shadow-sm bg-secondary text-white mb-4"
+          >
+            <div class="card-body p-4">
+              <div class="row align-items-center g-3">
+                <div class="col-auto">
+                  <img
+                    id="fotoAlumnoPrincipal"
+                    th:src="@{/assets/usuario1.jpg}"
+                    alt="Foto del estudiante"
+                    class="rounded-circle border border-4 border-white"
+                    width="80"
+                    height="80"
+                  />
+                </div>
+
+                <!-- Información -->
+
+                <div class="col">
+                  <h4 id="nombreAlumnoPrincipal" class="fw-bold mb-1">
+                    Pedro Sanches Rojas
+                  </h4>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h4 class="fw-bold mb-1">Tareas realizadas</h4>
+
+              <small class="text-secondary">
+                Entregas organizadas por semana
+              </small>
+            </div>
+
+            <span class="text-secondary small">
+              <span th:text="${#lists.size(calificaciones)}">4</span>
+              entregas
+            </span>
+          </div>
+
+          <!-- TAREAS DINÁMICAS -->
+          <form th:action="@{/docente/calificaciones/guardar}" method="post">
+            <div
+              th:each="calificacion : ${calificaciones}"
+              class="card border-0 rounded-4 shadow-sm mb-3"
+            >
+              <!-- HEADER -->
+              <div class="card-header bg-light border-0 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <h5 class="fw-bold mb-1">
+                      Semana <span th:text="${calificacion.semana}">1</span>
+                    </h5>
+                  </div>
+
+                  <!-- ESTADO -->
+                  <span
+                    th:if="${calificacion.estado == 'Entregada'}"
+                    class="badge rounded-pill text-bg-success"
+                  >
+                    Entregada
+                  </span>
+
+                  <span
+                    th:if="${calificacion.estado == 'Pendiente de calificar'}"
+                    class="badge rounded-pill text-bg-warning"
+                  >
+                    Pendiente de calificar
+                  </span>
+
+                  <span
+                    th:if="${calificacion.estado == 'Sin entrega'}"
+                    class="badge rounded-pill text-bg-secondary"
+                  >
+                    Sin entrega
+                  </span>
+                  <span
+                    th:if="${calificacion.estado == 'Calificada'}"
+                    class="badge rounded-pill text-bg-primary"
+                  >
+                    Calificada
+                  </span>
+                </div>
+              </div>
+
+              <!-- CONTENIDO -->
+              <div class="card-body">
+                <div class="row align-items-center g-3">
+                  <!-- ICONO -->
+                  <div class="col-auto">
+                    <!-- PDF -->
+                    <div
+                      th:if="${calificacion.tipoArchivo == 'PDF'}"
+                      class="bg-danger bg-opacity-10 text-danger rounded-3 p-3"
+                    >
+                      <i class="bi bi-file-earmark-pdf-fill fs-4"></i>
+                    </div>
+
+                    <!-- IMAGEN -->
+                    <div
+                      th:if="${calificacion.tipoArchivo == 'Imagen'}"
+                      class="bg-success bg-opacity-10 text-success rounded-3 p-3"
+                    >
+                      <i class="bi bi-image-fill fs-4"></i>
+                    </div>
+
+                    <!-- DOCUMENTO -->
+                    <div
+                      th:if="${calificacion.tipoArchivo == 'Documento'}"
+                      class="bg-primary bg-opacity-10 text-primary rounded-3 p-3"
+                    >
+                      <i class="bi bi-file-earmark-word-fill fs-4"></i>
+                    </div>
+                  </div>
+
+                  <!-- INFORMACIÓN DEL ARCHIVO -->
+                  <div class="col">
+                    <p
+                      class="fw-semibold mb-1"
+                      th:text="${calificacion.nombreArchivo}"
+                    >
+                      Trabajo_Semana_1.pdf
+                    </p>
+
+                    <small class="text-secondary">
+                      <span th:text="${calificacion.tipoArchivo}"> PDF </span>
+
+                      ·
+
+                      <span th:text="${calificacion.tamanoArchivo}">
+                        2.4 MB
+                      </span>
+
+                      · Entregado el
+
+                      <span th:text="${calificacion.fechaEntrega}">
+                        10/09/2026
+                      </span>
+                    </small>
+                  </div>
+
+                  <!-- VER -->
+                  <div class="col-auto">
+                    <a href="#" class="btn btn-outline-secondary btn-sm">
+                      <i class="bi bi-eye"></i>
+
+                      <span class="d-none d-sm-inline"> Ver </span>
+                    </a>
+                  </div>
+
+                  <!-- NOTA -->
+                  <div class="col-auto">
+                    <input
+                      type="number"
+                      class="form-control form-control-sm text-center fw-bold"
+                      min="0"
+                      max="20"
+                      step="0.1"
+                      placeholder="Nota"
+                      style="width: 75px"
+                      name="notas"
+                      th:value="${calificacion.nota}"
+                    />
+
+                    <input
+                      type="hidden"
+                      name="codigosEstudiante"
+                      th:value="${calificacion.codigoEstudiante}"
+                    />
+
+                    <input
+                      type="hidden"
+                      name="semanas"
+                      th:value="${calificacion.semana}"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ==================================================
+               GUARDAR CALIFICACIONES
+          =================================================== -->
+
+            <div class="d-flex justify-content-end mt-4 mb-4">
+              <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-check-lg me-1"></i>
+                Guardar calificaciones
+              </button>
+            </div>
+          </form>
+        </main>
+
+        <!-- ==================================================
+             PANEL DERECHO - ESTUDIANTES
+        =================================================== -->
+
+        <aside class="col-12 col-lg-4 bg-white border-start p-3 p-md-4">
+          <!-- Título -->
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Estudiantes</h5>
+
+            <small class="text-secondary"> 3 alumnos </small>
+          </div>
+
+          <!-- ==================================================
+               PEDRO
+          =================================================== -->
+
+          <button
+            type="button"
+            class="btn text-start w-100 p-3 mb-2 rounded-4 border-0 bg-primary bg-opacity-10"
+            onclick="seleccionarAlumno(0)"
+            id="alumno-0"
+          >
+            <div class="d-flex align-items-center gap-3">
+              <img
+                src="/assets/usuario1.jpg"
+                alt="Pedro Sanches Rojas"
+                class="rounded-circle"
+                width="50"
+                height="50"
+              />
+
+              <div class="flex-grow-1">
+                <p class="fw-semibold mb-1">Pedro Sanches Rojas</p>
+
+                <small class="text-secondary"> 8 tareas entregadas </small>
+              </div>
+
+              <i class="bi bi-chevron-right text-secondary"></i>
+            </div>
+          </button>
+
+          <!-- ==================================================
+               PABLO
+          =================================================== -->
+
+          <button
+            type="button"
+            class="btn text-start w-100 p-3 mb-2 rounded-4 border-0"
+            onclick="seleccionarAlumno(1)"
+            id="alumno-1"
+          >
+            <div class="d-flex align-items-center gap-3">
+              <img
+                th:src="@{/assets/usuario1.jpg}"
+                alt="Foto del estudiante"
+                class="rounded-circle border border-4 border-white"
+                width="80"
+                height="80"
+              />
+
+              <div class="flex-grow-1">
+                <p class="fw-semibold mb-1">Pablo Flores Ventura</p>
+
+                <small class="text-secondary"> 6 tareas entregadas </small>
+              </div>
+
+              <i class="bi bi-chevron-right text-secondary"></i>
+            </div>
+          </button>
+
+          <!-- ==================================================
+               JUAN
+          =================================================== -->
+
+          <button
+            type="button"
+            class="btn text-start w-100 p-3 mb-2 rounded-4 border-0"
+            onclick="seleccionarAlumno(2)"
+            id="alumno-2"
+          >
+            <div class="d-flex align-items-center gap-3">
+              <img
+                th:src="@{/assets/usuario1.jpg}"
+                alt="Foto del estudiante"
+                class="rounded-circle border border-4 border-white"
+                width="80"
+                height="80"
+              />
+
+              <div class="flex-grow-1">
+                <p class="fw-semibold mb-1">Juan Pérez García</p>
+
+                <small class="text-secondary"> 7 tareas entregadas </small>
+              </div>
+
+              <i class="bi bi-chevron-right text-secondary"></i>
+            </div>
+          </button>
+
+          <!-- Separador -->
+
+          <hr class="my-4" />
+
+          <!-- Información -->
+
+          <div class="px-2">
+            <small class="text-secondary"> Información </small>
+
+            <p class="small text-secondary mt-2">
+              Selecciona un estudiante para consultar sus tareas y registrar sus
+              calificaciones.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </body>
+  <script>
+    const estudiantes = [
+      {
+        nombre: "Pedro Sanches Rojas",
+        foto: "/assets/usuario1.jpg",
+        tareas: 8,
+        promedio: "17.5",
+      },
+
+      {
+        nombre: "Pablo Flores Ventura",
+        foto: "/assets/usuario1.jpg",
+        tareas: 6,
+        promedio: "15.8",
+      },
+
+      {
+        nombre: "Juan Pérez García",
+        foto: "/assets/usuario1.jpg",
+        tareas: 7,
+        promedio: "18.2",
+      },
+    ];
+
+    function seleccionarAlumno(indice) {
+      const alumno = estudiantes[indice];
+
+      document.getElementById("fotoAlumnoPrincipal").src = alumno.foto;
+
+      document.getElementById("nombreAlumnoPrincipal").textContent =
+        alumno.nombre;
+
+      document
+        .querySelectorAll("#alumno-0, #alumno-1, #alumno-2")
+        .forEach(function (elemento) {
+          elemento.classList.remove("bg-primary", "bg-opacity-10");
+        });
+
+      document
+        .getElementById("alumno-" + indice)
+        .classList.add("bg-primary", "bg-opacity-10");
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</html>

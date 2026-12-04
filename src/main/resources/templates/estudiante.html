@@ -1,0 +1,190 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal Alumno - Mis Cursos</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <style>
+      body {
+        background-color: #f5f7fc;
+        margin: 0;
+        font-family: Arial, sans-serif;
+      }
+      .barra-lateral {
+        background-color: #27288f;
+        min-height: 100vh;
+      }
+      .opcion-menu {
+        color: rgba(255, 255, 255, 0.85);
+        text-decoration: none;
+        padding: 12px 18px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: 0.2s ease;
+      }
+      .opcion-menu:hover,
+      .opcion-menu.activa {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: #fff;
+      }
+    </style>
+      <link rel="stylesheet" th:href="@{/css/tema-color.css}" />
+  </head>
+  <body class="tema-estudiante">
+    <div class="container-fluid min-vh-100 p-0">
+      <div class="row min-vh-100 g-0">
+        <!-- BARRA LATERAL ESTUDIANTE -->
+        <aside class="col-12 col-md-3 col-lg-2 barra-lateral p-3 text-white">
+          <div class="d-flex align-items-center gap-2 mb-5 mt-2">
+            <i class="bi bi-mortarboard-fill fs-2 text-warning"></i>
+            <span class="fw-bold fs-5">Portal Alumno</span>
+          </div>
+          <div class="d-flex flex-column gap-2">
+            <a th:href="@{/estudiante}" class="opcion-menu activa">
+              <i class="bi bi-house-door fs-5"></i> <span>Mis cursos</span>
+            </a>
+            <a th:href="@{/horarios}" class="opcion-menu">
+              <i class="bi bi-calendar3 fs-5"></i> <span>Horarios</span>
+            </a>
+            <a th:href="@{/asistencia}" class="opcion-menu">
+              <i class="bi bi-clipboard-check fs-5"></i> <span>Asistencia</span>
+            </a>
+            <a th:href="@{/notas}" class="opcion-menu">
+              <i class="bi bi-journal-text fs-5"></i> <span>Mis Notas</span>
+            </a>
+            <a th:href="@{/promedio}" class="opcion-menu">
+              <i class="bi bi-bar-chart fs-5"></i> <span>Promedio</span>
+            </a>
+            <a th:href="@{/mensajes}" class="opcion-menu">
+              <i class="bi bi-chat-dots fs-5"></i> <span>Mensajes</span>
+            </a>
+            <a th:href="@{/perfil}" class="opcion-menu">
+              <i class="bi bi-person-circle fs-5"></i> <span>Mi Perfil</span>
+            </a>
+            <a th:href="@{/login}" class="opcion-menu text-danger mt-5">
+              <i class="bi bi-box-arrow-left fs-5"></i> <span>Cerrar Sesión</span>
+            </a>
+          </div>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="col-12 col-md-9 col-lg-10 p-4">
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+            <div>
+              <h2 class="fw-bold mb-1" style="color: #27288f">
+                Bienvenido,
+                <span th:text="${usuario != null ? usuario.nombre : 'Estudiante'}"></span>
+              </h2>
+              <p class="text-muted mb-0">
+                Consulta tus asignaturas, notas finales e inasistencias en tiempo real.
+              </p>
+            </div>
+            <span class="badge bg-primary px-3 py-2 fs-6">
+              <span th:text="${usuario != null and usuario.seccion != null ? usuario.seccion.nombreSeccion : 'Semestre 2026-II'}"></span>
+            </span>
+          </div>
+
+          <!-- MENSAJE SI AÚN NO HAY CURSOS ASIGNADOS EN LA SECCIÓN -->
+          <div th:if="${#lists.isEmpty(cursos)}" class="alert alert-info border-0 shadow-sm rounded-4 mb-4">
+            <i class="bi bi-info-circle-fill me-2"></i> Aún no hay cursos asignados para tu sección.
+          </div>
+
+          <!-- TARJETAS DINÁMICAS DE CURSOS EN TIEMPO REAL -->
+          <div class="row g-4 mb-4" th:if="${!#lists.isEmpty(cursos)}">
+            <div class="col-12 col-md-6 col-lg-4" th:each="c : ${cursos}">
+              <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge bg-light text-primary border" th:text="${c.codigoCurso}"></span>
+                  <i class="bi bi-bookmark-check-fill text-warning fs-5"></i>
+                </div>
+
+                <h4 class="fw-bold mb-1" style="color: #27288f" th:text="${c.nombreCurso}"></h4>
+                <small class="text-muted d-block mb-3">
+                  <i class="bi bi-person me-1"></i>Docente:
+                  <span th:text="${c.docente}"></span>
+                </small>
+
+                <hr class="my-2" />
+
+                <div class="d-flex justify-content-between align-items-end mt-2">
+                  <div>
+                    <small class="text-muted d-block">Nota Final</small>
+                    <span
+                      class="fw-bold fs-4"
+                      th:classappend="${c.notaFinal == 'Sin nota' ? 'text-secondary' : (c.notaFinal >= 11 ? 'text-success' : 'text-danger')}"
+                      th:text="${c.notaFinal}"
+                    ></span>
+                  </div>
+
+                  <div class="text-end">
+                    <small class="text-muted d-block">Inasistencias</small>
+                    <span
+                      class="badge rounded-pill px-3 py-2"
+                      th:classappend="${c.inasistencias > 0 ? 'bg-danger' : 'bg-secondary'}"
+                      th:text="${c.inasistencias}"
+                    ></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MATERIALES ACADÉMICOS REALES DESDE MYSQL -->
+          <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <h5 class="fw-bold mb-3" style="color: #27288f">
+              <i class="bi bi-folder2-open me-2"></i>Materiales Académicos
+            </h5>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Archivo</th>
+                    <th>Curso</th>
+                    <th>Fecha</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:if="${#lists.isEmpty(materiales)}">
+                    <td colspan="4" class="text-center text-muted py-4">
+                      Tu docente aún no ha subido archivos PDF para tus cursos.
+                    </td>
+                  </tr>
+                  <tr th:each="m : ${materiales}">
+                    <td>
+                      <i class="bi bi-file-earmark-pdf-fill text-danger me-2 fs-5"></i>
+                      <span class="fw-semibold" th:text="${m.nombreArchivo}"></span>
+                    </td>
+                    <td>
+                      <span class="badge bg-light text-primary border" th:text="${m.curso.nombreCurso}"></span>
+                    </td>
+                    <td class="text-muted small" th:text="${m.fechaSubida}"></td>
+                    <td>
+                      <a
+                        th:href="@{/materiales/descargar/{id}(id=${m.idMaterial})}"
+                        class="btn btn-sm btn-outline-primary"
+                      >
+                        <i class="bi bi-download me-1"></i>Descargar
+                      </a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
