@@ -16,7 +16,7 @@ y administradores.
 
 ## 🌐 Demostración en línea
 
-🔗 [Acceder a Academia Educativa](https://TU-APP.onrender.com)
+🔗 [Acceder a Academia Educativa](https://academia-educativa.onrender.com/)
 
 > La aplicación utiliza el plan gratuito de Render.
 > La primera solicitud después de un periodo de
