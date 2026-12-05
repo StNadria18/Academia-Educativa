@@ -160,14 +160,14 @@ cd Academia-Educativa
 Crear un archivo `.env` en la raíz del proyecto:
 
 ```env
-DB_HOST=localhost
+DB_HOST=b96c8crutynrubtx6kpl-mysql.services.clever-cloud.com
 DB_PORT=3306
-DB_NAME=nombre_base_datos
-DB_USER=usuario
-DB_PASSWORD=contraseña
+DB_NAME=b96c8crutynrubtx6kpl
+DB_USER=une8qljjkurjpi2y
+DB_PASSWORD=xZ627W49EytFHHJooe0F
 
-MAIL_USERNAME=correo
-MAIL_PASSWORD=contraseña_aplicacion
+MAIL_USERNAME=AcademiaInstitucional2026@gmail.com
+MAIL_PASSWORD=xzmjyswzdbnqeiez
 
 PORT=8080
 ```
